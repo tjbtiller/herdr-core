@@ -43,7 +43,7 @@ once. A plain SIGTERM keeps terminals and screens, but does not save settings.
 The new launcher still chooses the session's location and, on macOS, whether it
 starts from SSH or launchd.
 
-See [[docs/security.md][security]] for the trust and signing details.
+See [[docs/security.org][security]] for the trust and signing details.
 
 ** Run it and come back
 
@@ -114,7 +114,7 @@ that parent's limit and cause its reverse send to time out.
 
 Give an agent =hc --skill=. It prints the agent docs in one read, including how to delegate, wait, report back, and clean up.
 
-[[docs/templates.md][Templates]] give an agent a command and a role.
+[[docs/templates.org][Templates]] give an agent a command and a role.
 After saving the reviewer example from that page:
 
 #+begin_src sh
@@ -166,8 +166,8 @@ Use =hc connect= to carry the protocol over stdin and stdout, including through 
 
 - [[docs/commands.org][Commands]]: generated from the binary's help.
 - [[docs/machines.org][Machines]]: work across machines.
-- [[docs/templates.md][Templates]]: reusable agent roles.
-- [[docs/security.md][Security]]: access, state, and updates.
+- [[docs/templates.org][Templates]]: reusable agent roles.
+- [[docs/security.org][Security]]: access, state, and updates.
 - [[schema/README.org][API]]: build a client.
 
 For a quick lookup, run =hc --help= or a command's help, such as =hc run --help=.

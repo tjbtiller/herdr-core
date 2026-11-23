@@ -3,7 +3,7 @@
 Core runs commands with your account's access. It is not a sandbox or a permission broker for agents.
 Anyone who can connect to its API can run commands, read and change files, and control its terminals with that access.
 
-[[../README.md][Back to the README]] · [[../schema/README.org][API]] · [[../SECURITY.md][Report a vulnerability]]
+[[../README.org][Back to the README]] · [[../schema/README.org][API]] · [[../SECURITY.md][Report a vulnerability]]
 
 ** What runs
 
@@ -54,7 +54,7 @@ Adding a machine gives local clients access to its hc account's commands, files,
 Trust the destination, the SSH target, and any custom connection command.
 Machine installation or update copies executable code there and restarts that session's core.
 Forgetting a machine removes the connection here, not its remote programs or state.
-See [[machines.md][machines]].
+See [[machines.org][machines]].
 
 ** State and endpoints
 

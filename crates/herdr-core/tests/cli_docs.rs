@@ -56,14 +56,14 @@ fn flag_value(help: &str, name: &str) -> Option<bool> {
 
 fn render(reference: &Reference) -> String {
     let mut doc = String::from(
-        "# Commands\n\nGenerated from the built binary's help. Do not edit by hand.\n\
-         Run `just docs` to refresh it and `just docs-check` to check it.\n\n\
-         [Start here](../README.md) for a short tour.\n",
+        "* Commands\n\nGenerated from the built binary's help. Do not edit by hand.\n\
+         Run =just docs= to refresh it and =just docs-check= to check it.\n\n\
+         [[../README.org][Start here]] for a short tour.\n",
     );
     for (path, help) in reference {
         let title = format!("hc {path}").trim().to_owned();
         let help = if path.is_empty() { read_help(&["--help"]) } else { help.clone() };
-        doc.push_str(&format!("\n## {title}\n\n```text\n{help}```\n"));
+        doc.push_str(&format!("\n** {title}\n\n#+begin_src text\n{help}#+end_src\n"));
     }
     doc
 }
@@ -121,7 +121,15 @@ fn check_span(span: &str, reference: &Reference) -> Result<(), String> {
 fn check_markdown(path: &str, text: &str, reference: &Reference) -> Vec<String> {
     let mut errors = Vec::new();
     for (line, source) in text.lines().enumerate() {
-        for span in source.split('`') {
+        // Org block delimiters; the lines between them are examples and get checked like any other.
+        let trimmed = source.trim_start();
+        if ["#+begin_src", "#+begin_example", "#+end_src", "#+end_example"].iter().any(|m| trimmed.starts_with(m)) {
+            continue;
+        }
+        // Inline spans: markdown `code` and org =verbatim= (the fork's docs are org).
+        let mut spans: Vec<&str> = source.split('`').collect();
+        spans.extend(source.split('=').skip(1).step_by(2));
+        for span in spans {
             if let Err(error) = check_span(span, reference) {
                 errors.push(format!("{path}:{}: {error}", line + 1));
             }
@@ -135,7 +143,7 @@ fn help_reference_and_examples_are_current() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let reference = reference();
     let rendered = render(&reference);
-    let generated = root.join("docs/commands.md");
+    let generated = root.join("docs/commands.org");
     if std::env::var_os("HC_UPDATE_DOCS").is_some() {
         std::fs::create_dir_all(generated.parent().unwrap()).unwrap();
         std::fs::write(&generated, &rendered).unwrap();
@@ -143,14 +151,14 @@ fn help_reference_and_examples_are_current() {
     assert_eq!(
         std::fs::read_to_string(generated).unwrap_or_default().replace("\r\n", "\n"),
         rendered,
-        "docs/commands.md is stale; run just docs"
+        "docs/commands.org is stale; run just docs"
     );
-    let mut paths = vec![root.join("README.md")];
+    let mut paths = vec![root.join("README.org")];
     paths.extend(
         std::fs::read_dir(root.join("docs"))
             .unwrap()
             .map(|entry| entry.unwrap().path())
-            .filter(|p| p.extension().is_some_and(|ext| ext == "md") && p.file_name().unwrap() != "commands.md"),
+            .filter(|p| p.extension().is_some_and(|ext| ext == "org") && p.file_name().unwrap() != "commands.org"),
     );
     paths.sort();
     let errors: Vec<_> = paths
@@ -197,4 +205,11 @@ fn checker_catches_drift_without_treating_program_arguments_as_hc_flags() {
     assert_eq!(errors.len(), 2);
     assert!(errors[0].starts_with("README.md:2:"));
     assert!(errors[1].starts_with("README.md:4:"));
+    // The fork's docs are org: =verbatim= spans and #+begin_src blocks are checked like markdown ones.
+    let errors = check_markdown(
+        "README.org",
+        "Run =hc machine ls= to list.\nTurn it on with =hc made-up=.\n#+begin_src sh\nhc ls --via box\n#+end_src\n",
+        &reference,
+    );
+    assert_eq!(errors, ["README.org:2: unknown command hc made-up", "README.org:4: unknown flag --via for hc ls"]);
 }

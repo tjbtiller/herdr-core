@@ -15,7 +15,7 @@ at startup, after the core's own enable attempt, and about every minute.
 Until the first check finishes, the result is null.
 This reports logout protection, not survival across a reboot.
 
-[[../README.md][Back to the README]] · [[commands.md#hc-machine][Command reference]]
+[[../README.org][Back to the README]] · [[commands.org#hc-machine][Command reference]]
 
 ** Add a machine over SSH
 
@@ -64,7 +64,7 @@ To reach a separate core session on the same host:
 hc machine add user@host --name sandbox --session scratch
 #+end_src
 
-Sessions separate terminals and state, not permissions. See [[security.md][security]].
+Sessions separate terminals and state, not permissions. See [[security.org][security]].
 
 ** Use another way in
 
@@ -160,7 +160,7 @@ which holds up everything else on its connection and gives up after =machine_tim
 - If hc is missing or incompatible, use =hc machine update box= to copy this hc there and restart that core. Its terminals keep running.
 - If the connection closes at once, check that the remote login prints no extra text to stdout. The connection carries a byte protocol, not a terminal session.
 - With a custom connection, check that it passes bytes unchanged and does not prompt. Do not request a remote PTY.
-- If a socket path is too long, use a shorter session name or socket path. See [[security.md#state-and-endpoints][state and endpoints]].
+- If a socket path is too long, use a shorter session name or socket path. See [[security.org#state-and-endpoints][state and endpoints]].
 
 Once a machine is added, core retries a lost connection. If SSH authentication fails,
 it shows =needs_login= and retries after 2 minutes, then 5 minutes, then every 10 minutes.

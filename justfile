@@ -74,14 +74,14 @@ pre-release: check docs-check
     else
       echo "review: the agent manual (hc --skill) changed since $last. Read it once more."
     fi
-    echo "review: README.md and docs/ describe the changes above."
+    echo "review: README.org and docs/ describe the changes above."
     echo "review: skills/herdr-core/SKILL.md only says when to use hc; change it only if that changed."
 
 # Bump the version, refresh the schema snapshots, commit. Tags nothing.
 [unix]
 release-prepare version:
     @printf '%s\n' "{{version}}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: version must look like 0.1.5, no v"; exit 1; }
-    @awk 'index($0, "## [{{version}}] - ") == 1 { found = 1 } END { exit !found }' CHANGELOG.md || { echo "error: write release notes in CHANGELOG.md under ## [{{version}}] - YYYY-MM-DD first"; exit 1; }
+    @awk 'index($0, "** [{{version}}] - ") == 1 { found = 1 } END { exit !found }' CHANGELOG.org || { echo "error: write release notes in CHANGELOG.org under ** [{{version}}] - YYYY-MM-DD first"; exit 1; }
     @[ -z "$(git status --porcelain)" ] || { echo "error: working tree must be clean"; exit 1; }
     @[ "$(git branch --show-current)" = master ] || { echo "error: release from master"; exit 1; }
     git fetch origin master --tags
